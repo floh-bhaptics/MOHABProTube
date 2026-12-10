@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Deploy|x64">
+      <Configuration>Deploy</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|x64">
+      <Configuration>Release</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+
+  <PropertyGroup Label="Globals">
+    <VCProjectVersion>17.0</VCProjectVersion>
+    <ProjectGuid>{F60C6092-7901-4249-AB01-1AA91A65EE63}</ProjectGuid>
+    <RootNamespace>MOHABProTube</RootNamespace>
+    <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
+    <!-- Game's Win64 folder — change this if your game path differs -->
+    <GameWin64>G:\SteamLibrary\steamapps\common\respawn-entertainment-medal-of-honor-above-and-beyond\Mohab\Binaries\Win64</GameWin64>
+    <DeployCommand>powershell -NoProfile -ExecutionPolicy Bypass -File "$(SolutionDir)build\deploy.ps1" -GameWin64 "$(GameWin64)"</DeployCommand>
+    <ReleaseCommand>powershell -NoProfile -ExecutionPolicy Bypass -File "$(SolutionDir)build\deploy.ps1" -ZipOnly</ReleaseCommand>
+  </PropertyGroup>
+
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+
+  <PropertyGroup Condition="'$(Platform)'=='x64'" Label="Configuration">
+    <ConfigurationType>Makefile</ConfigurationType>
+    <PlatformToolset>v143</PlatformToolset>
+  </PropertyGroup>
+
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+
+  <!-- Build = copy scripts + DLLs into the game's Mods folder and create release\MOHABProTube.zip -->
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Deploy|x64'">
+    <NMakeBuildCommandLine>$(DeployCommand)</NMakeBuildCommandLine>
+    <NMakeReBuildCommandLine>$(DeployCommand)</NMakeReBuildCommandLine>
+    <NMakeCleanCommandLine>if exist "$(SolutionDir)release" rmdir /S /Q "$(SolutionDir)release"</NMakeCleanCommandLine>
+  </PropertyGroup>
+
+  <!-- Release = only create release\MOHABProTube.zip, nothing is copied into the game -->
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <NMakeBuildCommandLine>$(ReleaseCommand)</NMakeBuildCommandLine>
+    <NMakeReBuildCommandLine>$(ReleaseCommand)</NMakeReBuildCommandLine>
+    <NMakeCleanCommandLine>if exist "$(SolutionDir)release" rmdir /S /Q "$(SolutionDir)release"</NMakeCleanCommandLine>
+  </PropertyGroup>
+
+  <!-- Show the mod files in the Solution Explorer -->
+  <ItemGroup>
+    <None Include="scripts\main.lua" />
+    <None Include="build\deploy.ps1" />
+    <None Include="Install.bat" />
+    <None Include="lib\README.txt" />
+    <None Include="README.md" />
+  </ItemGroup>
+
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+
+</Project>
